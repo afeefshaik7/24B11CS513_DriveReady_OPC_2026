@@ -1,127 +1,258 @@
-# Day 6 – Workflows, Planning and LangGraph
+# Day 6 – Intent Classification, Multi-Agent System and LangGraph Workflow Routing
 
-## Project Overview
+## Project: CoolCare – AI-Powered AC Sales and Service Assistant
 
-Sweet Crumbs Router is an AI-powered bakery customer assistant built using LangChain, Groq and LangGraph.
+### Overview
 
-It classifies customer messages into three categories: Order, FAQ and Other. Based on the detected intent, it routes the message to the appropriate agent or response node.
+CoolCare is an AI-powered assistant designed to help customers with air conditioner sales and service-related queries. It uses Large Language Models (LLMs) through the Groq API and the LangChain framework to understand customer requirements and provide relevant assistance.
 
-## Learning Objectives
+Day 6 focuses on implementing an intent-based multi-agent system using LangChain and LangGraph. The system identifies customer intentions and routes their queries to specialized AI agents responsible for sales, service, and frequently asked questions (FAQs).
 
-- Understand the difference between AI workflows and agents.
-- Learn basic agent planning techniques: Chain-of-Thought, ReAct and Plan-and-Execute.
-- Build a message router using Python conditional statements.
-- Understand LangGraph state, nodes and edges.
-- Implement conditional edges to route messages based on detected intent.
-- Visualize a LangGraph workflow.
-- Use streaming to observe graph execution step by step.
-- Integrate AI agents into a structured workflow.
+It also introduces structured intent classification using Pydantic, conditional workflow routing using LangGraph StateGraph, and graph visualization to understand the chatbot's execution flow.
 
-## Technologies Used
+### Day 6 Learning Objectives
+
+- Understanding intent classification in AI chatbots.
+- Understanding multi-agent architecture.
+- Creating specialized AI agents for different customer requirements.
+- Implementing structured output using Pydantic.
+- Classifying customer messages into predefined intent categories.
+- Understanding Python-based conditional routing.
+- Learning LangGraph StateGraph.
+- Understanding graph nodes, edges, START and END.
+- Implementing conditional edges for workflow routing.
+- Managing workflow information using TypedDict.
+- Integrating AI agents with LangGraph workflows.
+- Understanding graph execution and streaming updates.
+- Visualizing AI agent workflows using Mermaid diagrams.
+- Testing different customer queries through the routing system.
+
+### Technologies Used
 
 - Python
+- Groq API
+- GPT-OSS-20B
 - LangChain
+- LangChain-Groq
+- LangChain Agents
 - LangGraph
-- Groq LLM
+- StateGraph
 - Pydantic
+- TypedDict
+- Structured Output
+- Mermaid
+- IPython Display
 - Google Colab
 
-## System Workflow
+### CoolCare Intent Categories
 
-1. Receive a customer message.
-2. Classify the message using an LLM.
-3. Identify the customer intent.
-4. Route the message using conditional edges.
-5. Generate a response through the appropriate agent.
+The system classifies customer messages into four predefined categories.
 
-```mermaid
-flowchart TD
-    A([Start]) --> B[Customer Message]
-    B --> C[Intent Classifier]
-    C --> D{Detected Intent}
-    D -->|FAQ| E[FAQ Agent]
-    D -->|Order| F[Order Agent]
-    D -->|Other| G[Other Response]
-    E --> H([End])
-    F --> H
-    G --> H
-```
+| Intent | Purpose | Example |
+|---|---|---|
+| Sales | AC purchasing, product selection, model comparison and budget enquiries. | Which AC is suitable for my bedroom? |
+| Service | AC installation, repair, maintenance and technician requests. | I need a technician for water leakage. |
+| FAQ | General AC information, inverter technology, electricity consumption, warranty and troubleshooting. | How does an inverter AC reduce electricity consumption? |
+| Other | Greetings and unrelated messages. | Good morning! |
 
-## Intent Categories
+### Key Concepts Implemented
 
-| Intent | Description |
-| ------ | --------------------------------------------------- |
-| Order  | Customers who want to purchase or book cakes        |
-| FAQ    | Questions about prices, timings and bakery policies |
-| Other  | Greetings and unrelated messages                    |
+**1. Structured Intent Classification Using Pydantic**
 
-## AI Agents
+Implemented a Pydantic model named `CoolCareIntent` to classify customer messages into four predefined categories: Sales, Service, FAQ, and Other.
 
-### FAQ Agent
+Used the `llm.with_structured_output()` method to obtain structured classification results from the language model.
 
-Handles bakery-related questions using the following tools:
+The classification is based on descriptions and examples provided for each intent category.
 
-- `search_faq`
-- `get_price`
-- `is_open`
+**2. CoolCare State Management Using TypedDict**
 
-### Order Agent
+Created a `CoolCareState` class using `TypedDict` to define the information maintained during the LangGraph workflow.
 
-Handles cake booking requests using:
+The state contains three fields:
 
-- `get_price`
-- `log_order`
+- `message`: Stores the customer's original message.
+- `intent`: Stores the classified customer intent.
+- `reply`: Stores the response generated by the selected agent.
 
-The Order Agent collects the customer's name, cake item, quantity and pickup date before processing an order.
+This provides a structured way to maintain information throughout the workflow.
 
-## State Management
+**3. Specialized AI Agent Creation**
 
-The workflow uses a `TypedDict` named `BakeryState` containing:
+Created three separate AI agents to handle different customer requirements.
 
-- `message` – Customer input.
-- `intent` – Classified customer intent.
-- `reply` – Generated response.
+**FAQ Agent:**
 
-The intent classifier uses Python's `Literal` type with three possible values: `order`, `faq` and `other`.
+Handles general customer questions related to AC features, inverter technology, electricity consumption, warranty, troubleshooting and installation.
 
-## Testing
+It uses the following tools:
+- `search_coolcare_knowledge`
+- `search_ac_catalogue`
+- `check_service_area`
 
-The workflow is tested using different customer messages to verify all three routing paths:
+**Sales Agent:**
 
-| Customer Message | Expected Route |
-|---|---|
-| Do you deliver to my area? | FAQ |
-| I'm Ravi, book 2 eggless plum cakes for 24 Dec | Order |
-| Good morning! | Other |
-| Is the plum cake nut-free? | FAQ |
+Helps customers select and compare AC models based on room size, sunlight, number of occupants, usage and budget.
 
-The graph uses `stream_mode="updates"` to display execution steps and monitor message routing.
+It uses the following tools:
+- `search_coolcare_knowledge`
+- `search_ac_catalogue`
+- `check_service_area`
+- `log_customer_enquiry`
 
-## Key Features
+**Service Agent:**
 
-- Structured intent classification.
-- Multiple focused AI agents.
-- Conditional routing using LangGraph.
-- State management using TypedDict.
-- Workflow visualization.
-- Streaming execution updates.
+Handles installation, inspection, maintenance and repair enquiries. It collects customer details and checks service coverage before proceeding with an enquiry.
 
-## Installation
+It uses the following tools:
+- `search_coolcare_knowledge`
+- `check_service_area`
+- `log_customer_enquiry`
 
-Install the required dependencies:
+Each agent has its own system prompt defining its responsibilities, available tools and response rules.
 
-```bash
-pip install langchain langchain-groq langgraph
-```
+**4. System Prompt Engineering**
 
-Configure your Groq API key using Google Colab Secrets.
+Created separate system prompts for the Sales, Service and FAQ agents.
 
-Run the notebook cells in order to initialize the LLM, create agents, compile the graph, visualize the workflow and test customer messages.
+Each prompt defines the agent's role, responsibilities, tool usage instructions and customer interaction rules.
 
-## Future Improvements
+The prompts ensure that:
 
-- Integrate a ChromaDB-based FAQ knowledge base.
-- Add conversation memory using a LangGraph checkpointer.
-- Implement owner approval before confirming orders.
-- Integrate a database for order management.
-- Develop a customer-facing web interface.
+- Sales recommendations use available catalogue information.
+- Product prices and specifications are not invented.
+- Service requests collect the required customer details.
+- Service availability is checked using customer PIN codes.
+- Customer enquiries are saved only after explicit confirmation.
+- FAQ responses are based on the available knowledge base.
+- Unavailable information is not presented as confirmed information.
+
+**5. Python-Based Conditional Routing**
+
+Implemented a function named `handle_with_python_router()` to classify customer messages and route them to the appropriate specialized AI agent.
+
+The function uses the structured intent classifier and Python conditional statements.
+
+The routing process is:
+
+- Sales intent → Sales Agent.
+- Service intent → Service Agent.
+- FAQ intent → FAQ Agent.
+- Other intent → Default welcome response.
+
+This demonstrates how Python conditions can be used to control the execution of multiple AI agents.
+
+**6. LangGraph StateGraph Implementation**
+
+Implemented a workflow using LangGraph's `StateGraph` class.
+
+Created a graph builder using the `CoolCareState` structure and defined separate nodes for:
+
+- `classify_node`
+- `sales_node`
+- `service_node`
+- `faq_node`
+- `other_node`
+
+Each node performs a specific task in the chatbot workflow.
+
+**7. Intent Classification Node**
+
+Implemented `classify_node()` to identify the customer's intent using the structured Pydantic classifier.
+
+The function receives the customer message and returns the classified intent to the graph state.
+
+**8. Conditional Workflow Routing**
+
+Implemented the `route_next()` function to determine which agent node should execute based on the classified intent.
+
+Used `add_conditional_edges()` to establish the routing rules:
+
+- Sales → Sales Node.
+- Service → Service Node.
+- FAQ → FAQ Node.
+- Other → Other Node.
+
+This allows the graph to select the appropriate execution path based on the customer's message.
+
+**9. LangGraph Nodes and Edges**
+
+Configured the workflow using graph nodes and edges.
+
+The implementation includes:
+
+- `START`: Marks the beginning of the workflow.
+- Classification Node: Identifies the customer's intent.
+- Conditional Edges: Select the appropriate agent node.
+- Sales Node: Processes product-related enquiries.
+- Service Node: Processes maintenance and repair enquiries.
+- FAQ Node: Answers general AC-related questions.
+- Other Node: Provides a default welcome response.
+- `END`: Marks the completion of the workflow.
+
+**10. Graph Compilation and Visualization**
+
+Compiled the graph using the `compile()` method.
+
+Used `draw_mermaid_png()` to generate a visual representation of the LangGraph workflow.
+
+Displayed the graph in Google Colab using IPython's `display()` and `Image()` functions.
+
+If PNG visualization fails, the code displays the Mermaid graph representation instead.
+
+**11. Graph Execution and Streaming Updates**
+
+Used `graph.stream()` with `stream_mode="updates"` to execute the workflow and display updates from individual nodes.
+
+Tested the graph with different customer messages to observe intent classification and the corresponding agent execution.
+
+**12. Testing and Validation**
+
+Tested the LangGraph workflow using different customer enquiries:
+
+- AC purchasing and budget-related questions.
+- Technician requests for AC water leakage.
+- General questions about inverter technology and electricity consumption.
+- Greetings and unrelated messages.
+
+Also executed a separate graph invocation to verify the classification and response for an AC selection question.
+
+### Project Outcome
+
+Successfully developed an intent-based multi-agent AI assistant using LangChain and LangGraph.
+
+The system identifies customer intentions using structured output and directs enquiries to specialized Sales, Service and FAQ agents through conditional workflow routing.
+
+The implementation demonstrates how multiple AI agents can work together within a structured graph architecture to handle different customer requirements.
+
+It also introduces graph visualization, streaming updates, structured state management and Python-based routing as important concepts in developing intelligent conversational systems.
+
+### Execution
+
+The code was developed and executed using Python and Google Colab.
+
+1. Imported the required LangChain, LangGraph, Pydantic and typing libraries.
+2. Created the `CoolCareState` structure using TypedDict.
+3. Defined the `CoolCareIntent` Pydantic model.
+4. Initialized the structured intent classifier using the language model.
+5. Created separate system prompts for Sales, Service and FAQ agents.
+6. Initialized the three specialized AI agents with their respective tools.
+7. Implemented the `ask_agent()` function for agent execution.
+8. Developed Python-based intent routing using `handle_with_python_router()`.
+9. Created separate graph nodes for classification and agent execution.
+10. Configured conditional edges to route customer messages.
+11. Compiled the LangGraph workflow.
+12. Visualized the graph using Mermaid.
+13. Executed test cases using graph streaming.
+14. Tested an additional customer enquiry using `graph.invoke()`.
+
+### Limitations
+
+- The system uses four predefined intent categories.
+- Intent classification depends on the language model's prediction.
+- The system creates three specialized agents but does not implement a general-purpose agent collaboration or agent-to-agent communication mechanism.
+- The agents are invoked independently for each routed message.
+- Conversation history and persistent memory are not implemented in this Day 6 graph workflow.
+- Actual AC purchases, payments and appointment bookings are not implemented.
+- Customer enquiries can be recorded through the existing tool, but saving requires explicit customer confirmation.
+- The system depends on the availability of the previously implemented CoolCare tools and knowledge base.
