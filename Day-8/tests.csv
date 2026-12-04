@@ -1,0 +1,6 @@
+test,message,owner_answer,expected
+1,Do you service in 533294?,,sales answers; FINISH; no approval asked
+2,"I'm Afeef, 9876543210, Nellore. Book a gas refill on 25 Dec",yes,sales -> owner approval -> operations -> invoice Rs 2500; row in data/orders.csv
+3,"I'm Afeef, 9876543210, Nellore. Book a gas refill on 25 Dec",no,decline; orders.csv unchanged
+4,Owner: write a post for our summer AC service offer,,marketing -> draft post; FINISH
+5,Which AC is suitable for my bedroom?,,sales uses catalogue tools; FINISH
